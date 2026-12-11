@@ -1,30 +1,55 @@
-
+// Dia 1 - Tablas hash
 #include <iostream>
-#include <unordered_map>
+#include <fstream>
+#include <string>
+#include <vector>
+#include "HashTable.h"
+#include "Input.h"
 
 using namespace std;
 
-int main() {
-    unordered_map<long long, int> freq;
-    long long id;
-
-    // Guardamos cuantas veces sale cada ID
-    while (cin >> id) {
-        freq[id]++;
+int main(int argc, char* argv[]) {
+    ifstream in;
+    string ruta = (argc > 1) ? argv[1] : "";
+    if (!openInput(in, ruta, argv[0])) {
+        return 1;
     }
 
-    if (freq.size() < 3) {
+    vector<long long> ids;
+    long long num;
+    while (in >> num) {
+        ids.push_back(num);
+    }
+
+    int tam = (int)ids.size() * 2 + 1;
+    if (tam < 11) tam = 11;
+    HashTable<int> tabla(tam);
+    vector<long long> unicos;
+
+    // Contamos apariciones de cada ID usando la tabla hash
+    for (int i = 0; i < (int)ids.size(); i++) {
+        string clave = to_string(ids[i]);
+        if (!tabla.contains(clave)) {
+            tabla.insert(clave, 1);
+            unicos.push_back(ids[i]);
+        } else {
+            int cant = tabla.search(clave);
+            tabla.remove(clave);
+            tabla.insert(clave, cant + 1);
+        }
+    }
+
+    if ((int)unicos.size() < 3) {
         cout << "No hay suficientes IDs distintos" << endl;
         return 1;
     }
 
-    // Nos quedamos con los 3 que mas aparecen
     long long id1 = 0, id2 = 0, id3 = 0;
     int f1 = 0, f2 = 0, f3 = 0;
 
-    for (auto p : freq) {
-        long long actual = p.first;
-        int veces = p.second;
+    for (int i = 0; i < (int)unicos.size(); i++) {
+        long long actual = unicos[i];
+        int veces = tabla.search(to_string(actual));
 
         if (veces > f1) {
             f3 = f2; id3 = id2;
